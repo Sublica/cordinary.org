@@ -1,52 +1,175 @@
-/* The home page record: one protected exchange drawn step by step. */
+/* Local illustration. The glyphs and byte counts are examples. */
 (() => {
-"use strict";
-const rook = (c, x, y, s) => { const w = s, h = s * 1.3, l = x - w / 2, t = y - h, m = w / 5; c.rect(l + w * 0.1, t + m * 0.9, w * 0.8, h - m * 0.9 - h * 0.14); c.rect(l, y - h * 0.16, w, h * 0.16); for (let i = 0; i < 3; i += 1) c.rect(l + w * 0.1 + i * (w * 0.8 - m) / 2, t, m, m); };
-const { hash, glyph, trace, INKS } = LicoTiles, TAU = Math.PI * 2;
-const NOTES = ["Independent Endpoint identity. End-to-end protection before transport.", "A Station routes opaque protected records. It cannot grant trust.", "Authenticated Endpoint confirmation establishes finality."];
-const cv = document.getElementById("art"), ctx = cv.getContext("2d"), ease = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
-const FONT = '"Bricolage Grotesque", sans-serif';
-const size = () => { const W = cv.clientWidth, H = cv.clientHeight, r = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(W * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); } ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H); return [W, H]; };
-let tiles = [], tilesRound = -1;
-const tilesFor = (f) => {
-  if (tilesRound !== f.round) {
-    tilesRound = f.round; ctx.font = `680 100px ${FONT}`;
-    tiles = [...f.text].map((ch, i) => { const seed = hash(i * 53 + f.round * 977 + 5), tall = /[A-Zbdfhijklt?]/.test(ch), adv = ctx.measureText(ch).width / 100; return { adv, tall, g: glyph(seed, adv, tall ? 0.72 : 0.5, tall), ink: INKS[seed % INKS.length] }; });
-  }
-  return tiles;
-};
-/* How sealed character i is right now: 0 plain, 1 cipher, -1 not written yet. */
-const sealed = (f, i, n) => f.name === "write" ? (i < f.t * (n + 1) ? 0 : -1) : f.name === "protect" ? (i / n < f.t ? 1 : 0) : f.name.startsWith("carry") ? 1 : f.name === "verify" ? (i / n < f.t ? 0 : 1) : 0;
-/* The record set as one line of type. mode: undefined = live, 0 = plain, 1 = cipher. align: 0 left, .5 centre, 1 right. */
-const record = (f, x, base, size, plainInk, mode, align = 0.5) => {
-  const set = tilesFor(f), n = f.text.length, total = set.reduce((sum, t) => sum + t.adv, 0) * size; let cx = x - total * align;
-  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.font = `680 ${size}px ${FONT}`;
-  for (let i = 0; i < n; i += 1) {
-    const t = set[i], w = t.adv * size;
-    if (f.text[i] !== " ") {
-      const s = mode === undefined ? sealed(f, i, n) : mode;
-      if (s === 0) { ctx.fillStyle = plainInk; ctx.fillText(f.text[i], cx, base); }
-      if (s === 1) { const bh = size * (t.tall ? 0.72 : 0.5), pad = w * 0.08; ctx.fillStyle = t.ink; ctx.beginPath(); trace(ctx, t.g, cx + pad, base - bh, w - pad * 2, bh); ctx.fill(); }
-    }
-    cx += w;
-  }
-};
-let flow; const sync = LicoPhases(() => flow, NOTES);
+  'use strict';
 
-flow = LicoFlow((f) => {
-  sync(f.phase);
-  const [W, H] = size(), ax = 12, bx = W - 12, sx = W / 2, ty = 26, e = ease(f.t);
-  ctx.strokeStyle = "#3a3566"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(ax, ty); ctx.lineTo(bx, ty); ctx.stroke();
-  const at = { write: ax, protect: ax, "carry-in": mix(ax, sx, e), "carry-out": mix(sx, bx, e), verify: bx, "confirm-in": mix(bx, sx, e), "confirm-out": mix(sx, ax, e), rest: ax }[f.name];
-  ctx.fillStyle = "#f2c14e"; ctx.beginPath(); ctx.arc(at, ty, 11, 0, TAU); ctx.fill();
-  ctx.fillStyle = "#12101f"; ctx.beginPath(); ctx.rect(sx - 22, ty - 24, 44, 48); ctx.fill();
-  ctx.fillStyle = "#bba5fb"; ctx.beginPath(); rook(ctx, sx, ty + 18, 26); ctx.fill();
-  ctx.fillStyle = "#fff8ea"; for (const x of [ax, bx]) { if (Math.abs(at - x) > 2) { ctx.beginPath(); ctx.arc(x, ty, 7, 0, TAU); ctx.fill(); } }
-  ctx.font = `600 15px ${FONT}`; ctx.fillStyle = "#b8b0e0"; ctx.textBaseline = "alphabetic";
-  ctx.textAlign = "left"; ctx.fillText("Endpoint A", 0, ty + 52); ctx.textAlign = "center"; ctx.fillText("Station", sx, ty + 52); ctx.textAlign = "right"; ctx.fillText("Endpoint B", W, ty + 52);
-  const big = Math.min(W / (f.text.length * 0.6), 68), base = ty + 52 + (H - ty - 52) * 0.6;
-  record(f, W / 2, base, big, "#fff8ea");
-  if (f.phase === 1) { ctx.font = `560 15px ${FONT}`; ctx.fillStyle = "#b8b0e0"; ctx.textAlign = "center"; ctx.fillText(`The Station sees 1 unit, ${f.bytes} bytes`, W / 2, base + 44); }
-  if (f.name.startsWith("confirm") || f.name === "rest") { ctx.font = `560 15px ${FONT}`; ctx.fillStyle = "#f2c14e"; ctx.textAlign = "center"; ctx.fillText(f.name === "rest" ? "Confirmed" : "Confirming", W / 2, base + 44); }
-});
+  const panel = document.querySelector('.record-panel');
+  const canvas = panel.querySelector('#art');
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !window.LicoTiles) return;
+  const { hash, glyph, trace, INKS } = window.LicoTiles;
+  const dot = panel.querySelector('.record-dot');
+  const status = panel.querySelector('.record-status');
+  const controls = panel.querySelector('.phases');
+  const buttons = [...controls.querySelectorAll('button')];
+  const notes = [...panel.querySelectorAll('.record-notes span')];
+  const font = '"Bricolage Grotesque", sans-serif';
+  const examples = [
+    { text: 'Meet at nine?', bytes: 41 },
+    { text: 'Ship it.', bytes: 36 },
+    { text: 'Draft is ready.', bytes: 43 }
+  ];
+  const steps = [
+    { name: 'write', duration: 1400, phase: 0, from: 0, to: 0 },
+    { name: 'protect', duration: 1300, phase: 0, from: 0, to: 0 },
+    { name: 'carry-in', duration: 1500, phase: 1, from: 0, to: 50 },
+    { name: 'carry-out', duration: 1500, phase: 1, from: 50, to: 100 },
+    { name: 'verify', duration: 1400, phase: 2, from: 100, to: 100 },
+    { name: 'confirm-in', duration: 900, phase: 2, from: 100, to: 50 },
+    { name: 'confirm-out', duration: 900, phase: 2, from: 50, to: 0 },
+    { name: 'rest', duration: 1500, phase: 2, from: 0, to: 0 }
+  ];
+
+  let round = 2;
+  let step = 3;
+  let elapsed = 615;
+  let tiles = [];
+  let width, height, size, advance;
+  let lastChange, lastPhase;
+
+  // Keep each letter's advance when replacing it with its geometric glyph.
+  function typeset() {
+    ctx.font = `680 100px ${font}`;
+    tiles = [...examples[round % examples.length].text].map((ch, i) => {
+      const seed = hash(i * 53 + round * 977 + 5);
+      const tall = /[A-Zbdfhijklt?]/.test(ch);
+      const w = ctx.measureText(ch).width / 100;
+      const h = tall ? .72 : .5;
+      return { ch, w, h, shape: glyph(seed, w, h, tall), ink: INKS[seed % INKS.length] };
+    });
+    advance = tiles.reduce((sum, tile) => sum + tile.w, 0);
+    size = Math.min(height * .94, width * .94 / advance, width / (tiles.length * .6));
+    lastChange = null;
+  }
+
+  function drawLetters(name, phase, t) {
+    const changing = name === 'write' || name === 'protect' || name === 'verify';
+    const count = changing ? Math.min(tiles.length, Math.ceil(t * (tiles.length + 3))) : 0;
+    const change = name + count;
+    if (change === lastChange) return;
+    lastChange = change;
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = `680 ${size}px ${font}`;
+    const baseline = height / 2 + size * .31;
+    let x = (width - advance * size) / 2;
+    for (const [i, tile] of tiles.entries()) {
+      if (name === 'write' && i >= count) break;
+      const sealed = phase === 1 || (name === 'protect' && i < count) || (name === 'verify' && i >= count);
+      const w = tile.w * size;
+      if (sealed && tile.ch !== ' ') {
+        const h = tile.h * size;
+        ctx.fillStyle = tile.ink;
+        ctx.beginPath();
+        trace(ctx, tile.shape, x + w * .08, baseline - h, w * .84, h);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#fff8ea';
+        ctx.fillText(tile.ch, x, baseline);
+      }
+      x += w;
+    }
+  }
+
+  function render() {
+    const { name, phase, duration, from, to } = steps[step];
+    const t = elapsed / duration;
+    const position = from + (to - from) * t * t * (3 - 2 * t);
+    dot.style.left = position + '%';
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === phase)));
+      notes.forEach((note, i) => note.setAttribute('aria-hidden', String(i !== phase)));
+    }
+    const label = phase === 1 ? `The Station sees 1 unit, ${examples[round % examples.length].bytes} bytes`
+      : name === 'rest' ? 'Confirmed' : name.startsWith('confirm') ? 'Confirming' : '';
+    if (status.textContent !== label) {
+      status.textContent = label;
+      status.classList.toggle('confirmation', phase === 2);
+    }
+    drawLetters(name, phase, t);
+  }
+
+  function resize() {
+    const bounds = canvas.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    width = bounds.width;
+    height = bounds.height;
+    canvas.width = Math.round(width * devicePixelRatio);
+    canvas.height = Math.round(height * devicePixelRatio);
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    typeset();
+    render();
+  }
+
+  let frame, previous;
+  let hold = 1250;
+  let onScreen = false;
+  function tick(now) {
+    const dt = Math.min(now - (previous ?? now), 80);
+    previous = now;
+    if (hold > 0) {
+      hold -= dt;
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    elapsed += dt;
+    if (elapsed >= steps[step].duration) {
+      elapsed -= steps[step].duration;
+      step = (step + 1) % steps.length;
+      if (step === 0) {
+        round++;
+        typeset();
+      }
+    }
+    render();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function updateMotion() {
+    cancelAnimationFrame(frame);
+    previous = null;
+    if (onScreen && !document.hidden && document.documentElement.dataset.motion !== 'paused') {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  function select(phase) {
+    // Land on a readable frame even when playback is paused.
+    [step, elapsed] = [[0, 1100], [2, 870], [5, 0]][phase];
+    previous = null;
+    hold = 0;
+    render();
+  }
+
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => select(index));
+    button.addEventListener('keydown', event => {
+      const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const next = (index + delta + buttons.length) % buttons.length;
+      buttons[next].focus();
+      select(next);
+    });
+  });
+
+  canvas.hidden = controls.hidden = false;
+  resize();
+  document.fonts.ready.then(resize);
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    updateMotion();
+  }).observe(panel);
+  document.addEventListener('visibilitychange', updateMotion);
+  document.addEventListener('cordinary:motion', updateMotion);
 })();

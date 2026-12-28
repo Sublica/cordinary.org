@@ -44,11 +44,16 @@ function internalTarget(value, sourceRoute) {
 }
 
 const htmlByRoute = new Map();
+const icons = new Set();
 for (const route of routes) {
   try {
     const html = await readFile(routeFile(route), "utf8");
     htmlByRoute.set(route, html);
     const canonicalUrl = "https://cordinary.org" + route;
+    const icon = html.match(/<link rel="icon" href="([^"]+)"/)?.[1];
+    const brand = html.match(/<img class="brand-mark" src="([^"]+)"/)?.[1];
+    if (!icon?.startsWith("/favicon.svg?v=") || brand !== icon) fail(route + " has inconsistent tab and navigation marks");
+    icons.add(icon);
     if (!/^<!doctype html>/i.test(html)) fail(route + " lacks an HTML doctype");
     if (!/<html lang="en" data-theme="light">/.test(html)) fail(route + " lacks English light-first metadata");
     if (!/<meta name="viewport"/.test(html)) fail(route + " lacks viewport metadata");
@@ -57,7 +62,7 @@ for (const route of routes) {
     if (!/Skip to content/.test(html) || !/id="content"/.test(html)) fail(route + " lacks skip navigation");
     if (!/data-theme-toggle/.test(html) || !/aria-pressed=/.test(html)) fail(route + " lacks accessible theme control");
     if (!/data-search-status aria-live="polite"/.test(html)) fail(route + " lacks live search status");
-    if (!/https:\/\/github\.com\/LicoLand\/Cordinary\/blob\/release\//.test(html)) fail(route + " lacks release-branch canonical-source wayfinding");
+    if (!/https:\/\/github\.com\/Sublica\/Cordinary\/blob\/release\//.test(html)) fail(route + " lacks release-branch canonical-source wayfinding");
     if (route !== "/" && !/aria-current="page"/.test(html)) fail(route + " lacks current-section state");
     if (route !== "/" && !/class="pager"/.test(html)) fail(route + " lacks previous/next wayfinding");
   } catch {
@@ -83,6 +88,7 @@ for (const [route, html] of htmlByRoute) {
   }
 }
 
+if (icons.size !== 1) fail("routes must use one version of the Cordinary mark");
 const docsIndex = htmlByRoute.get("/docs/") ?? "";
 for (const route of routes.slice(1)) {
   if (!docsIndex.includes('href="' + route + '"')) fail("/docs/ does not expose " + route + " without JavaScript");
@@ -132,7 +138,7 @@ if (!/^User-agent: \*$/m.test(robots) || !/^Allow: \/$/m.test(robots) ||
 
 const llms = await readFile(join(siteRoot, "llms.txt"), "utf8");
 const llmsLinks = [...llms.matchAll(/\[[^\]]+\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
-const canonicalSourcePrefix = "https://raw.githubusercontent.com/LicoLand/Cordinary/refs/heads/release/";
+const canonicalSourcePrefix = "https://raw.githubusercontent.com/Sublica/Cordinary/refs/heads/release/";
 if (!llms.startsWith("# Cordinary Protocol\n") || !llmsLinks.includes("https://cordinary.org/docs/#agent-communication") ||
     llmsLinks.filter((value) => value.startsWith(canonicalSourcePrefix)).length < 11) {
   fail("llms.txt lacks the documentation entry point or canonical Markdown source map");

@@ -48,10 +48,10 @@
     "search": "messaging & reliability messaging and reliability: meaning beyond delivery generic messaging defines protected records and attachments; reliable exchange preserves stable intent and advances finality only from authenticated endpoint confirmation. generic messaging reliable exchange attachments endpoint confirmation retry idempotency payload"
   },
   {
-    "title": "HTTPS transport",
+    "title": "Mailbox transport",
     "url": "/docs/transport/",
-    "summary": "The Transport Profile fixes HTTP/2 over TLS 1.3 operations, resource accounting, retry outcomes, and residual metadata while carrying opaque protected packets.",
-    "search": "https transport https transport: a carrier without authority the transport profile fixes http/2 over tls 1.3 operations, resource accounting, retry outcomes, and residual metadata while carrying opaque protected packets. https transport http2 tls 1.3 station carrier submit claim settle metadata"
+    "summary": "Cordinary uses a persistent WebSocket connection to send and collect protected packets through a mailbox relay.",
+    "search": "mailbox transport cordinary.mailbox.v1 websocket tls relay station packet send result deliver acknowledgement ack drained retries storage delivery handle"
   },
   {
     "title": "Groups & federation",
