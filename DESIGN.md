@@ -1,6 +1,6 @@
 ---
-name: Cordinary — the protocol, running
-description: A paper page with one ink panel in which a protected record runs the protocol, carried into precise documentation.
+name: Cordinary
+description: A message, an untrusted relay and two endpoints on warm paper and indigo.
 colors:
   canvas: "#0f1036"
   surface: "#181a4e"
@@ -12,23 +12,23 @@ colors:
   accent: "#9fc0ff"
   accent-strong: "#c7dbff"
   accent-soft: "#1b2866"
-  action: "#073cfc"
-  action-ink: "#ffffff"
+  action: "#c5bdff"
+  action-ink: "#10142b"
   caution: "#f2d38b"
-  light-canvas: "#fbf5e8"
-  light-surface: "#f4ecda"
-  light-text: "#15120f"
-  light-muted: "#5a544c"
-  light-accent: "#073cfc"
+  light-canvas: "#f8f5eb"
+  light-surface: "#f1ede2"
+  light-text: "#10181f"
+  light-muted: "#444b51"
+  light-accent: "#343a90"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Noto Sans SC, PingFang SC, sans-serif"
-    fontSize: "clamp(3.6rem, 8.2vw, 8.4rem)"
-    fontWeight: 700
+    fontFamily: "Times New Roman, Times, serif"
+    fontSize: "min(19.8cqi, 9rem)"
+    fontWeight: 400
     lineHeight: 0.96
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.06em"
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, PingFang SC, sans-serif"
+    fontFamily: "Helvetica Neue, Arial, PingFang SC, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.75
@@ -46,120 +46,48 @@ components:
     backgroundColor: "{colors.action}"
     textColor: "{colors.action-ink}"
     rounded: "{rounded.control}"
-    height: "3.4rem"
+    minHeight: "3rem"
 ---
 
-# Design System: Cordinary — the protocol, running
+# Cordinary design system
 
-Updated: 2026-11-16
+## Identity
 
-## Overview
+The tab, navigation and agent illustration use the same 40-unit Cordinary
+mark as the Valorius AI product page. Its indigo tile has a four-unit inset.
+The header uses Bricolage Grotesque for the wordmark. Times sets the main
+headings. Body text uses the system sans serif stack.
 
-The home page shows the protocol running. Beside the statement, one ink panel
-carries a single record through a whole exchange: Endpoint A writes it and
-protects it, the Station carries it without reading it, Endpoint B verifies
-and reads it, and the confirmation returns. The page around the panel is
-quiet paper, and the same type and signal colour continue into the
-documentation. Product claims remain governed by PRODUCT.md.
+## Cover
 
-The site shares its display typeface, pill controls and the cipher alphabet
-with the other LicoLand sites.
+A gold dot crosses the ink panel between two endpoints. The lavender
+tower marks the Station. Colored geometric glyphs replace the example
+text in transit. These are local illustrations with sample record sizes.
+The panel sends no data and performs no protocol operations. The route,
+labels and controls resize independently of the drawing. At 740px and
+below the panel follows the title, description and links in one column.
 
-## The record
+## Message journey
 
-The record is the site's one picture. `flow.js` steps the exchange, `tiles.js`
-is the LicoLand cipher alphabet (an unchanged copy of the file owned by
-lico.land), and `record.js` draws the panel: a route with Endpoint A, the
-Station and Endpoint B, the record in large type, and what the Station can see
-of it. A protected character is drawn as cipher tiles in the place its letter
-occupies. Three buttons jump to Protect, Carry and Confirm, and the line under
-them states that phase in the protocol's own words.
+One lock travels from the sender to the relay and on to the recipient. A
+check returns in the other direction. Each leg highlights its explanation.
+The buttons and arrow keys select a stage. The motion controls share one
+preference. The sequence stops when hidden, offscreen or paused. Reduced
+motion shows a still diagram with selectable stages. Without JavaScript
+the three explanations and the link to the concepts guide remain available.
 
-## Colors
+## Navigation and reading
 
-Paper and ink establish the first paint. Signal blue identifies meaning and
-interaction: links, the brand mark, focus, the current chapter, primary
-actions and complete definition state. The record panel is ink on both themes
-and carries the cipher colours: milk, lavender, blue and gold. Gold elsewhere
-is reserved for publication ineligibility. The dark theme translates the same
-relationships onto night navy.
+A native menu replaces the wide navigation at 900px. At 600px and below,
+the search button opens a full-width search field. The slash shortcut,
+keyboard result navigation, live search status and Escape dismissal use
+the local search index. Documentation keeps a chapter rail on desktop,
+a disclosure on phones and a bounded reading column. Tables scroll within
+their own bounds.
 
-**The Signal Rule.** Accent belongs to meaning and interaction.
+## Content
 
-## Typography
-
-Bricolage Grotesque sets display type and headings at weight 700 and is
-self-hosted with its license in `docs/assets/fonts/`. Body copy uses the
-platform UI font. The platform monospace font identifies literal protocol
-data, code, capability index and the ordered message demonstration. No font
-is loaded from another host.
-
-Documentation scales down to a comfortable hierarchy and a maximum 70ch
-reading measure. Supporting heading lines use muted colour to create a second
-reading beat.
-
-## Layout
-
-The introduction gives the left side to the statement and the right side to
-the record panel. Broad two-column section introductions lead to a diagram,
-capability rows, an orbit composition and a source record.
-
-On the home page the header is translucent over the introduction above 600px.
-At 900px the primary navigation becomes a native disclosure, the diagram
-stacks over its three controls, and Arc follows the primary action. At 600px
-search takes a dedicated header row and the document chapter rail becomes a
-native disclosure. Data tables and code scroll within their own boundaries.
-
-Documentation keeps a 14rem chapter rail, a bounded article, breadcrumbs,
-previous/next links and a thin reading-progress line.
-
-## Shapes
-
-Controls are pills. Panels, callouts, code blocks and the status record use
-1.25rem corners, with 1rem on inner elements. List rows keep hairline
-dividers. The open arc mark, the three arcs, endpoint circles and orbit
-geometry form one family.
-
-## Components
-
-### Navigation and search
-
-The shared header includes product identity, the protocol, capabilities,
-documentation, search, theme switching and the public repository. Mobile
-navigation uses native details/summary. Search retains a slash shortcut,
-keyboard result navigation, announced loading/empty/error states and Escape
-dismissal. Results are source-linked local content, with no external service.
-
-### Introduction record
-
-Without scripting the statement, the action and the three phase buttons with
-their first note remain; the running record is a progressive enhancement. The
-canvas is decorative: every fact it shows is also stated in the page text.
-
-### Message demonstration
-
-Three buttons select protection, carriage and confirmation. Endpoint emphasis
-and the moving protected record track the selected stage. Arrow keys move
-between stages. All explanatory text remains visible, including without
-JavaScript. The diagram is explicitly labeled as conceptual.
-
-### Capability and source records
-
-Eight link rows combine the capability title, its factual summary and source
-navigation. The lifecycle record keeps protocol, lifecycle, definition and
-publication as separate values.
-
-## Motion
-
-The record advances on its own and pauses with the page's motion control.
-Reduced-motion preference always takes precedence and renders one still step.
-
-## Do's and Don'ts
-
-- **Do** keep public protocol facts and canonical source links intact.
-- **Do** maintain an equivalent static, keyboard and reduced-motion experience.
-- **Do** share typography, colors, focus and navigation across all routes.
-- **Don't** convert a conceptual animation into a claim of runtime operation.
-- **Don't** hide navigation or the introductory statement behind loading effects.
-- **Don't** reintroduce green, carbon surfaces or externally hosted fonts.
-- **Don't** put a protocol fact only in the record canvas.
+Keep the eight mandatory capabilities, lifecycle and publication states
+separate. Link technical claims to the canonical release branch. Use local
+assets and keep the light and dark themes, focus states and keyboard
+navigation available across all routes.

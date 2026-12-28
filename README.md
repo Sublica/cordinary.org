@@ -1,10 +1,8 @@
 # cordinary.org
 
-Updated: 2026-11-17
-
 English public documentation for Cordinary Protocol. The website is an
 orientation layer; normative protocol and lifecycle authority remains in the
-public [Cordinary Protocol repository](https://github.com/LicoLand/Cordinary).
+public [Cordinary Protocol repository](https://github.com/Sublica/Cordinary).
 
 The current source projects V1 / Generation 1 as a Candidate with definition
 status COMPLETE, eight complete mandatory capabilities, session eligibility,
